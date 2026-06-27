@@ -1,0 +1,10 @@
+venv311/
+venv/
+__pycache__/
+*.pyc
+.env
+temp_*.jpg
+temp_*.jpeg
+temp_*.pdf
+*.log
+node_modules/

@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>eKYC Verify</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0B0E12;
+    --surface: #12161C;
+    --surface-2: #181D25;
+    --border: #232a34;
+    --text: #E7EAEE;
+    --text-dim: #8B95A3;
+    --text-faint: #4B5563;
+    --teal: #1D9E75;
+    --teal-bright: #2BC795;
+    --teal-dim: #0F6E56;
+    --amber: #EF9F27;
+    --amber-dim: #854F0B;
+    --red: #E24B4A;
+    --red-dim: #791F1F;
+    --blue: #378ADD;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  .topbar {
+    border-bottom: 1px solid var(--border);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+  }
+
+  .brand-mark {
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    background: var(--teal);
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .brand-mark::after {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border: 1.5px solid var(--bg);
+    border-radius: 2px;
+  }
+
+  .session-id {
+    font-size: 12px;
+    color: var(--text-faint);
+    letter-spacing: 0.02em;
+  }
+
+  .shell {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 48px 32px 80px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+  }
+
+  @media (max-width: 880px) {
+    .shell { grid-template-columns: 1fr; gap: 40px; }
+  }
+
+  .eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--teal-bright);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .eyebrow-num {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1px solid var(--teal-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: var(--teal-bright);
+  }
+
+  h1 {
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+
+  .sub {
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.6;
+    margin-bottom: 28px;
+    max-width: 420px;
+  }
+
+  .capture-block {
+    margin-bottom: 28px;
+  }
+
+  .capture-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .capture-label .tag {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 6px;
+  }
+
+  .dropzone {
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    padding: 0;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+    position: relative;
+    overflow: hidden;
+    min-height: 132px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .dropzone:hover {
+    border-color: var(--teal-dim);
+    background: var(--surface-2);
+  }
+
+  .dropzone.has-file {
+    border-style: solid;
+    border-color: var(--teal-dim);
+  }
+
+  .dropzone input { display: none; }
+
+  .dz-empty {
+    text-align: center;
+    padding: 24px;
+    color: var(--text-dim);
+  }
+
+  .dz-empty i {
+    font-size: 22px;
+    color: var(--text-faint);
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .dz-empty .dz-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .dz-empty .dz-hint {
+    font-size: 12px;
+    color: var(--text-faint);
+  }
+
+  .dz-preview {
+    width: 100%;
+    height: 132px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .dz-filename {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(11,14,18,0.88);
+    padding: 6px 10px;
+    font-size: 11px;
+    color: var(--teal-bright);
+    font-family: 'JetBrains Mono', monospace;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .camera-wrap {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .camera-stage {
+    aspect-ratio: 4/3;
+    background: #05070A;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .camera-stage video,
+  .camera-stage img.captured {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+  }
+
+  .camera-stage.live video { display: block; }
+  .camera-stage.captured img.captured { display: block; }
+
+  .camera-placeholder {
+    text-align: center;
+    color: var(--text-faint);
+  }
+
+  .camera-placeholder i {
+    font-size: 26px;
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .camera-placeholder .ph-title {
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  .scan-line {
+    position: absolute;
+    left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--teal-bright), transparent);
+    top: 0;
+    opacity: 0;
+  }
+
+  .camera-stage.live .scan-line {
+    opacity: 1;
+    animation: scan 2.2s ease-in-out infinite;
+  }
+
+  @keyframes scan {
+    0% { top: 4%; }
+    50% { top: 92%; }
+    100% { top: 4%; }
+  }
+
+  .camera-controls {
+    display: flex;
+    gap: 8px;
+    padding: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  button {
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 9px 14px;
+    cursor: pointer;
+    transition: all 0.12s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  button:hover { background: #1f2530; border-color: #2c3440; }
+  button:active { transform: scale(0.98); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  button.primary {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: #04342C;
+    flex: 1;
+    justify-content: center;
+  }
+
+  button.primary:hover { background: var(--teal-bright); border-color: var(--teal-bright); }
+
+  button.ghost {
+    background: transparent;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .doctype-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+
+  .doctype-pill {
+    flex: 1;
+    text-align: center;
+    padding: 9px 0;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 13px;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+
+  .doctype-pill.active {
+    border-color: var(--teal-dim);
+    background: rgba(29,158,117,0.12);
+    color: var(--teal-bright);
+    font-weight: 500;
+  }
+
+  .verify-btn {
+    width: 100%;
+    padding: 13px 0;
+    font-size: 14px;
+    justify-content: center;
+  }
+
+  .verify-btn i { font-size: 16px; }
+
+  .ledger-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    min-height: 520px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ledger-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ledger-head .lh-title {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .ledger-head .lh-clock {
+    font-size: 12px;
+    color: var(--text-faint);
+  }
+
+  .ledger-idle {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: var(--text-faint);
+    gap: 10px;
+  }
+
+  .ledger-idle i { font-size: 30px; }
+  .ledger-idle .li-title { font-size: 13px; color: var(--text-dim); }
+  .ledger-idle .li-sub { font-size: 12px; max-width: 220px; line-height: 1.5; }
+
+  .log-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+    opacity: 0;
+    transform: translateY(4px);
+    animation: lineIn 0.35s ease forwards;
+  }
+
+  .log-line:last-child { border-bottom: none; }
+
+  @keyframes lineIn {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .log-icon {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    margin-top: 1px;
+  }
+
+  .log-icon.pending {
+    border: 1.5px solid var(--text-faint);
+  }
+
+  .log-icon.spin {
+    border: 1.5px solid var(--border);
+    border-top-color: var(--blue);
+    animation: spin 0.7s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .log-icon.ok { background: rgba(29,158,117,0.18); color: var(--teal-bright); }
+  .log-icon.warn { background: rgba(239,159,39,0.18); color: var(--amber); }
+  .log-icon.fail { background: rgba(226,75,74,0.18); color: var(--red); }
+
+  .log-body { flex: 1; }
+
+  .log-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .log-detail {
+    font-size: 12px;
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+    line-height: 1.5;
+  }
+
+  .log-detail .field {
+    color: var(--text-faint);
+  }
+
+  .verdict-stamp {
+    margin-top: 20px;
+    border: 2px solid var(--teal-dim);
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    background: rgba(29,158,117,0.08);
+  }
+
+  .verdict-stamp.rejected {
+    border-color: var(--red-dim);
+    background: rgba(226,75,74,0.08);
+  }
+
+  .verdict-stamp.review {
+    border-color: var(--amber-dim);
+    background: rgba(239,159,39,0.08);
+  }
+
+  .verdict-word {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--teal-bright);
+    margin-bottom: 6px;
+  }
+
+  .verdict-stamp.rejected .verdict-word { color: var(--red); }
+  .verdict-stamp.review .verdict-word { color: var(--amber); }
+
+  .verdict-score {
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  .verdict-reason {
+    font-size: 12px;
+    color: var(--text-faint);
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .err-box {
+    background: rgba(226,75,74,0.1);
+    border: 1px solid var(--red-dim);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 12px;
+    color: #F0999A;
+    margin-top: 16px;
+    line-height: 1.6;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip: rect(0,0,0,0);
+  }
+</style>
+</head>
+<body>
+
+<h2 class="sr-only">eKYC verification tool: upload an ID document, capture a live selfie, then submit for automated identity verification showing OCR extraction, face match, liveness check, and final decision.</h2>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark"></div>
+    <span>eKYC verify</span>
+  </div>
+  <div class="session-id mono" id="sessionId">session · local</div>
+</div>
+
+<div class="shell">
+
+  <div class="capture-col">
+    <div class="eyebrow"><span class="eyebrow-num">1</span>Document</div>
+    <h1>Verify identity</h1>
+    <p class="sub">Upload a government ID and capture a live selfie. Everything runs through OCR, biometric matching, and anti-spoof checks on submit.</p>
+
+    <div class="doctype-row" id="doctypeRow">
+      <div class="doctype-pill active" data-type="aadhaar">Aadhaar</div>
+      <div class="doctype-pill" data-type="pan">PAN</div>
+      <div class="doctype-pill" data-type="passport">Passport</div>
+    </div>
+
+    <div class="capture-block">
+      <div class="capture-label">ID document <span class="tag">JPG · PNG · PDF</span></div>
+      <label class="dropzone" id="idDropzone">
+        <input type="file" id="idInput" accept="image/*,.pdf">
+        <div class="dz-empty" id="idEmpty">
+          <i class="ti ti-id-badge-2"></i>
+          <div class="dz-title">Click to upload ID</div>
+          <div class="dz-hint">or drag a file here</div>
+        </div>
+        <img class="dz-preview" id="idPreview" style="display:none">
+        <div class="dz-filename" id="idFilename" style="display:none"><i class="ti ti-file-check"></i><span></span></div>
+      </label>
+    </div>
+
+    <div class="capture-block">
+      <div class="capture-label">Live selfie <span class="tag">camera</span></div>
+      <div class="camera-wrap">
+        <div class="camera-stage" id="cameraStage">
+          <div class="camera-placeholder" id="cameraPlaceholder">
+            <i class="ti ti-camera"></i>
+            <div class="ph-title">Camera not started</div>
+          </div>
+          <video id="video" autoplay playsinline muted></video>
+          <img class="captured" id="capturedImg">
+          <div class="scan-line"></div>
+        </div>
+        <div class="camera-controls">
+          <button id="startCamBtn" type="button"><i class="ti ti-player-play"></i>Start camera</button>
+          <button id="snapBtn" type="button" disabled><i class="ti ti-aperture"></i>Capture</button>
+          <button id="retakeBtn" type="button" style="display:none"><i class="ti ti-refresh"></i>Retake</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="primary verify-btn" id="verifyBtn" disabled>
+      <i class="ti ti-shield-check"></i>
+      Run verification
+    </button>
+  </div>
+
+  <div class="ledger-col">
+    <div class="eyebrow"><span class="eyebrow-num">2</span>Verification ledger</div>
+    <div class="ledger-panel" id="ledgerPanel">
+      <div class="ledger-head">
+        <span class="lh-title">Pipeline log</span>
+        <span class="lh-clock mono" id="ledgerClock">—</span>
+      </div>
+      <div class="ledger-idle" id="ledgerIdle">
+        <i class="ti ti-list-check"></i>
+        <div class="li-title">Waiting for submission</div>
+        <div class="li-sub">Upload an ID and capture a selfie, then run verification to see each pipeline step here in real time.</div>
+      </div>
+      <div id="logLines"></div>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/0.0.0/placeholder.js" onerror="void(0)"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.44.0/iconfont/tabler-icons.min.css">
+<script>
+const API_URL = "http://localhost:8000/kyc/verify";
+
+let idFile = null;
+let selfieBlob = null;
+let docType = "aadhaar";
+let stream = null;
+
+document.getElementById('sessionId').textContent = 'session · ' + Math.random().toString(36).slice(2, 8);
+
+let verifyStartTime = null;
+let timerInterval = null;
+
+function setIdleClock() {
+  document.getElementById('ledgerClock').textContent = '—';
+}
+setIdleClock();
+
+function startTimer() {
+  verifyStartTime = performance.now();
+  document.getElementById('ledgerClock').textContent = '0.0s';
+  timerInterval = setInterval(() => {
+    const elapsed = (performance.now() - verifyStartTime) / 1000;
+    document.getElementById('ledgerClock').textContent = elapsed.toFixed(1) + 's';
+  }, 100);
+}
+
+function stopTimer() {
+  if (timerInterval) clearInterval(timerInterval);
+  const elapsed = (performance.now() - verifyStartTime) / 1000;
+  document.getElementById('ledgerClock').textContent = elapsed.toFixed(1) + 's · done';
+}
+
+document.querySelectorAll('.doctype-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    document.querySelectorAll('.doctype-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    docType = pill.dataset.type;
+  });
+});
+
+const idInput = document.getElementById('idInput');
+const idDropzone = document.getElementById('idDropzone');
+idInput.addEventListener('change', () => {
+  if (idInput.files && idInput.files[0]) {
+    idFile = idInput.files[0];
+    idDropzone.classList.add('has-file');
+    document.getElementById('idEmpty').style.display = 'none';
+    document.getElementById('idFilename').style.display = 'flex';
+    document.getElementById('idFilename').querySelector('span').textContent = idFile.name;
+
+    if (idFile.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = document.getElementById('idPreview');
+        img.src = e.target.result;
+        img.style.display = 'block';
+      };
+      reader.readAsDataURL(idFile);
+    }
+    checkReady();
+  }
+});
+
+const video = document.getElementById('video');
+const cameraStage = document.getElementById('cameraStage');
+const startCamBtn = document.getElementById('startCamBtn');
+const snapBtn = document.getElementById('snapBtn');
+const retakeBtn = document.getElementById('retakeBtn');
+const capturedImg = document.getElementById('capturedImg');
+const cameraPlaceholder = document.getElementById('cameraPlaceholder');
+
+startCamBtn.addEventListener('click', async () => {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: 640, height: 480 } });
+    video.srcObject = stream;
+    cameraStage.classList.add('live');
+    cameraPlaceholder.style.display = 'none';
+    startCamBtn.style.display = 'none';
+    snapBtn.disabled = false;
+  } catch (err) {
+    cameraPlaceholder.querySelector('.ph-title').textContent = 'Camera access denied';
+  }
+});
+
+snapBtn.addEventListener('click', () => {
+  const canvas = document.createElement('canvas');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+  canvas.toBlob(blob => {
+    selfieBlob = blob;
+    capturedImg.src = URL.createObjectURL(blob);
+    cameraStage.classList.remove('live');
+    cameraStage.classList.add('captured');
+    snapBtn.style.display = 'none';
+    retakeBtn.style.display = 'inline-flex';
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    checkReady();
+  }, 'image/jpeg', 0.92);
+});
+
+retakeBtn.addEventListener('click', async () => {
+  selfieBlob = null;
+  cameraStage.classList.remove('captured');
+  retakeBtn.style.display = 'none';
+  startCamBtn.style.display = 'inline-flex';
+  snapBtn.disabled = true;
+  checkReady();
+});
+
+function checkReady() {
+  document.getElementById('verifyBtn').disabled = !(idFile && selfieBlob);
+}
+
+const ledgerIdle = document.getElementById('ledgerIdle');
+const logLines = document.getElementById('logLines');
+
+function addLine(icon, title, detail, delay) {
+  return new Promise(resolve => {
+    setTimeout(() => {
+      const line = document.createElement('div');
+      line.className = 'log-line';
+      line.innerHTML = `<div class="log-icon ${icon.cls}">${icon.html}</div><div class="log-body"><div class="log-title">${title}</div><div class="log-detail">${detail || ''}</div></div>`;
+      logLines.appendChild(line);
+      resolve(line);
+    }, delay);
+  });
+}
+
+const ICONS = {
+  spin: { cls: 'spin', html: '' },
+  ok: { cls: 'ok', html: '<i class="ti ti-check" style="font-size:11px"></i>' },
+  warn: { cls: 'warn', html: '<i class="ti ti-alert-triangle" style="font-size:10px"></i>' },
+  fail: { cls: 'fail', html: '<i class="ti ti-x" style="font-size:11px"></i>' }
+};
+
+document.getElementById('verifyBtn').addEventListener('click', async () => {
+  ledgerIdle.style.display = 'none';
+  logLines.innerHTML = '';
+  document.getElementById('verifyBtn').disabled = true;
+  startTimer();
+
+  await addLine(ICONS.spin, 'Uploading documents', 'POST /kyc/verify', 50);
+
+  const formData = new FormData();
+  formData.append('id_doc', idFile);
+  formData.append('selfie', selfieBlob, 'selfie.jpg');
+  formData.append('doc_type', docType);
+
+  try {
+    const res = await fetch(API_URL, { method: 'POST', body: formData });
+    const data = await res.json();
+
+    if (!res.ok) {
+      stopTimer();
+      await addLine(ICONS.fail, 'Pipeline error', data.detail || 'Server returned an error', 300);
+      document.getElementById('verifyBtn').disabled = false;
+      return;
+    }
+
+    const f = data.extracted_fields || {};
+    await addLine(ICONS.ok, 'OCR + field extraction complete', 
+      `<span class="field">name</span> ${f.name || 'null'}<br><span class="field">dob</span> ${f.dob || 'null'}<br><span class="field">doc_number</span> ${f.doc_number || 'null'}`, 250);
+
+    const fm = data.face_match || {};
+    await addLine(fm.match ? ICONS.ok : ICONS.fail, 'Biometric face match',
+      `<span class="field">confidence</span> ${fm.confidence}% &nbsp; <span class="field">match</span> ${fm.match}`, 350);
+
+    const lv = data.liveness_check || {};
+    await addLine(lv.is_likely_spoof ? ICONS.warn : ICONS.ok, 'Liveness / anti-spoof check',
+      lv.is_likely_spoof ? `flags: ${lv.spoof_flags.join(', ')}` : 'no spoof indicators found', 350);
+
+    const dec = data.decision || {};
+    await addLine(ICONS.ok, 'Decision engine', `verdict computed in pipeline`, 250);
+
+    await new Promise(r => setTimeout(r, 200));
+    stopTimer();
+
+    const verdictClass = dec.verdict === 'APPROVED' ? '' : dec.verdict === 'REJECTED' ? 'rejected' : 'review';
+    const stamp = document.createElement('div');
+    stamp.className = `verdict-stamp ${verdictClass}`;
+    stamp.innerHTML = `
+      <div class="verdict-word mono">${dec.verdict}</div>
+      <div class="verdict-score">confidence score · ${dec.confidence_score}/100</div>
+      ${dec.reason ? `<div class="verdict-reason">${dec.reason}</div>` : ''}
+    `;
+    logLines.appendChild(stamp);
+
+  } catch (err) {
+    stopTimer();
+    await addLine(ICONS.fail, 'Connection failed', 'Could not reach backend at localhost:8000 — is uvicorn running?', 200);
+  }
+
+  document.getElementById('verifyBtn').disabled = false;
+});
+</script>
+
+</body>
+</html>

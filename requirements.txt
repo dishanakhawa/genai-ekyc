@@ -1,0 +1,15 @@
+fastapi
+uvicorn[standard]
+python-multipart
+Pillow
+opencv-python
+pytesseract
+requests
+python-dotenv
+psycopg2-binary
+pandas
+numpy
+tensorflow-cpu
+tf-keras
+deepface
+pdf2image
